@@ -1,0 +1,60 @@
+services:
+  kafka:
+    image: apache/kafka:3.7.0
+    platform: linux/amd64
+    container_name: kafka
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 6
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/localhost/9092"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  kafdrop:
+    image: obsidiandynamics/kafdrop:4.0.1
+    platform: linux/amd64
+    container_name: kafdrop
+    ports:
+      - "9000:9000"
+    environment:
+      KAFKA_BROKERCONNECT: "kafka:9092"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  simulator:
+    image: local/simulator:latest
+    pull_policy: never
+    platform: linux/amd64
+    container_name: simulator
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+      ORDERS_RPS: 2
+      HEARTBEATS_RPS: 10
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  eta-updater:
+    image: local/eta-updater:latest
+    pull_policy: never
+    platform: linux/amd64
+    container_name: eta-updater
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: "kafka:9092"
+    depends_on:
+      kafka:
+        condition: service_healthy

@@ -1,0 +1,4 @@
+rootProject.name = 'real-time-eta'
+include 'eta-updater'
+include 'simulator'
+include 'eta-common'
