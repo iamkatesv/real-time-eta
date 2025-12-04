@@ -17,11 +17,16 @@ spring:
         enable.idempotence: true
         acks: all
         retries: 5
+      transaction-id-prefix: ""
     listener:
       ack-mode: MANUAL
+      type: single
 
 management:
   endpoints:
     web:
       exposure:
         include: health,metrics,prometheus
+
+dedupe:
+  size: 10000

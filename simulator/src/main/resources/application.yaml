@@ -7,6 +7,9 @@ spring:
       properties:
         enable.idempotence: true
         acks: all
+    listener:
+      enabled: false
+
 
 management:
   endpoints:

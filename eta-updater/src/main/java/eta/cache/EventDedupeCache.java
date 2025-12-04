@@ -13,7 +13,7 @@ public class EventDedupeCache {
   private final Set<String> seenIds;
 
   public EventDedupeCache(
-      @Value("${dedupe.size:10_000}") int maxSize
+      @Value("${dedupe.size:10000}") int maxSize
   ) {
     this.seenIds = Collections.newSetFromMap(
         new LinkedHashMap<>(16, 0.75f, true) {
